@@ -7,6 +7,7 @@ import { DEVELOPER_PRODUCTIVITY_QUESTIONS } from "./developer-productivity";
 import { CI_QUESTIONS } from "./ci";
 import { EXTRACTION_QUESTIONS } from "./extraction";
 import { ADDITIONAL_QUESTIONS } from "./additional";
+import { EXTRAS_QUESTIONS } from "./extras";
 
 export const ALL_QUESTIONS: Question[] = [
   ...OFFICIAL_SAMPLE_QUESTIONS,
@@ -17,6 +18,7 @@ export const ALL_QUESTIONS: Question[] = [
   ...CI_QUESTIONS,
   ...EXTRACTION_QUESTIONS,
   ...ADDITIONAL_QUESTIONS,
+  ...EXTRAS_QUESTIONS,
 ];
 
 export const QUESTION_BY_ID = Object.fromEntries(
