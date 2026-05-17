@@ -1,36 +1,148 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Claude CCA-F Mock Exam
 
-## Getting Started
+Pattern-based practice site for the **Claude Certified Architect – Foundations (CCA-F)** certification.
 
-First, run the development server:
+> 60 questions · 90 minutes · 4 scenarios random · scaled 100–1000 · passing 720
+
+Built because the certification costs $99 per attempt and is valid for only 6 months — a stable 720+ on a faithful mock is the prerequisite for showing up.
+
+---
+
+## Why pattern-based
+
+Field reports from exam takers indicate the live exam can include up to **13 scenarios**, while the published guide names only **6**. The surface scenarios vary, but the architectural trade-offs — **token bloat / latency / compliance / accuracy** — repeat.
+
+Every question in this bank is tagged with:
+
+- **Domain** (1 of 5, weighted 27/18/20/20/15)
+- **Scenario** (1 of 13, official + reported)
+- **Pattern** (one of ~50 from the Exam Guide task statements + the Architect's Playbook)
+- **Constraint** (token-bloat / latency / compliance / accuracy / cost)
+- **Golden rule** (when applicable — 1 of 5)
+
+The results page surfaces weakness across all five axes so you can drill by underlying pattern, not by accident of scenario sampling.
+
+---
+
+## Modes
+
+| Mode | What it does |
+|------|--------------|
+| **Practice** | Pick scenarios/domains. Submit each answer for immediate feedback with every distractor explained. |
+| **Exam** | Faithful simulation: 4 random scenarios × 15 Q, 90-minute timer, scaled-score reveal at the end only. |
+| **Drill** | Pick a single pattern (e.g., *App-Layer Intercept*). Grind every question we have for it. |
+
+Plus supporting pages: `/browse`, `/roadmap`, `/resources`, `/self-assessment`.
+
+---
+
+## Stack
+
+- **Next.js 16** (App Router, Turbopack production builds)
+- **React 19**
+- **TypeScript** (strict)
+- **Tailwind CSS v4** (CSS-first config)
+- **shadcn/ui** (Base UI primitives, `base-nova` preset)
+- **localStorage** for sessions, history, bookmarks — no backend, no database, no API keys
+- Deployed to **Vercel** free tier
+
+---
+
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires Node 20+ (developed against Node 26).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project structure
 
-## Learn More
+```
+cca-mock-exam/
+├── app/
+│   ├── page.tsx                  # Home (mode selector + golden rules)
+│   ├── practice/{page,run/page}.tsx
+│   ├── exam/{page,run/page}.tsx
+│   ├── drill/{page,[patternId]/page}.tsx
+│   ├── results/[id]/page.tsx     # 5-axis weakness breakdown
+│   ├── browse/page.tsx           # Pattern bank index
+│   ├── roadmap/page.tsx          # 1w / 2-3w / 1m+ study plans
+│   ├── resources/page.tsx        # Cookbook + community links
+│   └── self-assessment/page.tsx  # 10-question readiness check
+├── components/
+│   ├── exam/                     # QuestionCard, Timer, SessionRunner, etc.
+│   ├── ui/                       # shadcn primitives
+│   └── site-header.tsx
+├── lib/
+│   ├── data/
+│   │   ├── domains.ts            # 5 exam domains + weights
+│   │   ├── playbook-domains.ts   # 4 Playbook architectural domains
+│   │   ├── scenarios.ts          # 13 scenarios (6 official + 7 reported)
+│   │   ├── patterns.ts           # ~50 architectural patterns
+│   │   ├── challenges.ts         # 4 constraints + cost
+│   │   ├── golden-rules.ts       # 5 golden rules
+│   │   ├── task-statements.ts    # 30 task statements
+│   │   └── questions/
+│   │       ├── 00-official-samples.ts   # 12 official sample Qs
+│   │       └── (more files per scenario)
+│   ├── exam-builder.ts           # session construction
+│   ├── scoring.ts                # anchored piecewise scaled scoring
+│   ├── storage.ts                # localStorage helpers
+│   └── format.ts                 # mm:ss, percent helpers
+└── types.ts                      # all shared types
+```
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scaled scoring approximation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Anthropic does not publish the exact raw→scaled formula. This site uses an anchored piecewise linear interpolation:
 
-## Deploy on Vercel
+- `0% – 72% raw → 100 – 720 scaled` (failing)
+- `72% – 100% raw → 720 – 1000 scaled` (passing)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Treat results as approximate. Match real practice exam results when available to calibrate.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Source attribution
+
+The question content draws from two sources, **explicitly credited**:
+
+1. **CCA-F Exam Guide** (Anthropic, v0.1, Feb 2025) — domain weights, task statements, 12 sample questions with rationales. The PDF is marked *Confidential — Need to Know* and is NOT redistributed by this repository. Only the publicly described format and the 12 published sample questions (which appear in candidate-shared materials) are encoded here.
+
+2. **The Architect's Playbook** by u/zintaen (985-point scorer, Reddit) — architectural patterns, the Reference Matrix, and the 5 golden rules.
+
+Additional 7 scenarios beyond the official 6 are drawn from candidate field reports on r/ClaudeAI, r/claudeskills, and r/Anthropic.
+
+This is a **personal study tool**. Not affiliated with, endorsed by, or representing Anthropic.
+
+---
+
+## Security note
+
+- No API keys, tokens, or credentials are committed. `.gitignore` covers `.env*`, `.next`, `node_modules`, `.vercel`, `*.pem`.
+- No backend; all state is in `localStorage`. Clearing browser storage wipes history.
+- The data files contain only architectural Q&A — no PII, no proprietary code, no embedded credentials.
+
+If forking: confirm `.gitignore` covers `.env*`, `.next`, `node_modules`, `.vercel`.
+
+---
+
+## License & use
+
+Personal/educational use only. **No commercial use, no ad placement, no resale.** If you fork to study with your team, keep this attribution intact.
+
+If Anthropic requests the takedown of a specific question, it will be removed.
+
+---
+
+## Deployment
+
+This repository auto-deploys to Vercel on every push to `main`. The production URL is set in the Vercel project settings.
