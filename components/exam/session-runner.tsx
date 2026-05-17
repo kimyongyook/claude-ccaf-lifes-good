@@ -16,13 +16,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { QuestionCard } from "./question-card";
 import { Timer } from "./timer";
-import { sessionQuestions, sessionModeLabel } from "@/lib/exam-builder";
+import { sessionQuestions } from "@/lib/exam-builder";
 import {
   appendHistory,
   clearCurrentSession,
   saveCurrentSession,
 } from "@/lib/storage";
 import { computeResult } from "@/lib/scoring";
+import { useLocale } from "@/lib/i18n/context";
 import type { AnswerLetter, ExamSession } from "@/types";
 
 interface Props {
@@ -31,9 +32,9 @@ interface Props {
 
 export function SessionRunner({ session: initial }: Props) {
   const router = useRouter();
+  const { t } = useLocale();
   const [session, setSession] = useState<ExamSession>(initial);
   const [index, setIndex] = useState(0);
-  // For practice/drill: which questions have been submitted (answer revealed).
   const [submittedIds, setSubmittedIds] = useState<Set<string>>(new Set());
   const [confirmFinish, setConfirmFinish] = useState(false);
   const finishedRef = useRef(false);
@@ -46,12 +47,10 @@ export function SessionRunner({ session: initial }: Props) {
   const isPractice = session.mode === "practice";
   const isDrill = session.mode === "drill";
 
-  // Persist session to localStorage whenever it changes
   useEffect(() => {
     saveCurrentSession(session);
   }, [session]);
 
-  // Exam deadline (absolute timestamp for the timer)
   const deadlineMs = useMemo(() => {
     if (!isExam) return Number.POSITIVE_INFINITY;
     return session.startedAt + (session.timeRemainingMs ?? 0);
@@ -107,7 +106,6 @@ export function SessionRunner({ session: initial }: Props) {
     if (index < total - 1) {
       setIndex((i) => i + 1);
     } else {
-      // last question - finish (with confirmation in exam mode)
       if (isExam) setConfirmFinish(true);
       else finishSession();
     }
@@ -125,16 +123,19 @@ export function SessionRunner({ session: initial }: Props) {
   ).length;
   const progress = total > 0 ? ((index + 1) / total) * 100 : 0;
 
+  const sessionLabel = isExam
+    ? t.common.examMode
+    : isPractice
+      ? t.common.practiceMode
+      : t.common.drillMode;
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-5">
-      {/* ── Top status bar ─────────────────────────────── */}
       <div className="flex items-center justify-between gap-3">
         <div className="text-xs text-muted-foreground space-y-0.5">
-          <div className="font-mono">
-            {sessionModeLabel(session.mode)} session
-          </div>
+          <div className="font-mono">{sessionLabel}</div>
           <div>
-            Answered: {answeredCount} / {total}
+            {t.common.answered}: {answeredCount} / {total}
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -150,7 +151,7 @@ export function SessionRunner({ session: initial }: Props) {
             variant="outline"
             onClick={() => setConfirmFinish(true)}
           >
-            {isExam ? "Submit exam" : "End session"}
+            {isExam ? t.common.submitExam : t.common.endSession}
           </Button>
         </div>
       </div>
@@ -170,10 +171,9 @@ export function SessionRunner({ session: initial }: Props) {
         onPrev={goPrev}
         canPrev={index > 0}
         canNext={true}
-        finishLabel={index === total - 1 ? "Finish" : undefined}
+        finishLabel={index === total - 1 ? t.common.finish : undefined}
       />
 
-      {/* Compact question palette */}
       <div className="flex flex-wrap gap-1.5">
         {questions.map((q, i) => {
           const isAnswered = session.answers[q.id]?.selectedAnswer != null;
@@ -202,23 +202,18 @@ export function SessionRunner({ session: initial }: Props) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {isExam ? "Submit exam?" : "End session?"}
+              {isExam ? t.exam.confirmSubmit : t.exam.confirmEnd}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {answeredCount < total ? (
-                <>
-                  You have answered {answeredCount} of {total}. Unanswered
-                  questions are scored as incorrect.
-                </>
-              ) : (
-                <>All questions answered. Ready to see your results?</>
-              )}
+              {answeredCount < total
+                ? t.exam.confirmUnanswered(answeredCount, total)
+                : t.exam.confirmAll}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep going</AlertDialogCancel>
+            <AlertDialogCancel>{t.common.keepGoing}</AlertDialogCancel>
             <AlertDialogAction onClick={finishSession}>
-              Submit & see results
+              {t.exam.confirmAction}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

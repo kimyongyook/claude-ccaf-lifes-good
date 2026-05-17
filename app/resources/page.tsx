@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   Card,
@@ -6,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useLocale } from "@/lib/i18n/context";
 
 interface Resource {
   title: string;
@@ -92,18 +95,16 @@ const COOKBOOK_PICKS: { folder: string; domain: string; weight: 1 | 2 | 3 }[] = 
 ];
 
 export default function ResourcesPage() {
+  const { t } = useLocale();
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 space-y-12">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">External resources</h1>
-        <p className="text-muted-foreground">
-          Curated by candidates who scored 985, 893, 890. Cookbook first,
-          everything else second.
-        </p>
+        <h1 className="text-2xl font-semibold">{t.resources.title}</h1>
+        <p className="text-muted-foreground">{t.resources.subtitle}</p>
       </header>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Official Anthropic</h2>
+        <h2 className="text-lg font-semibold">{t.resources.officialTitle}</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {OFFICIAL.map((r) => (
             <ResourceCard key={r.url} {...r} />
@@ -112,10 +113,9 @@ export default function ResourcesPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Cookbook priorities</h2>
+        <h2 className="text-lg font-semibold">{t.resources.cookbookTitle}</h2>
         <p className="text-sm text-muted-foreground">
-          The single highest-leverage prep activity is shipping one of these
-          Cookbook examples end-to-end. Pick by your weakest domain.
+          {t.resources.cookbookSubtitle}
         </p>
         <div className="grid gap-2">
           {COOKBOOK_PICKS.map((c) => (
@@ -142,7 +142,7 @@ export default function ResourcesPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Community</h2>
+        <h2 className="text-lg font-semibold">{t.resources.communityTitle}</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {COMMUNITY.map((r) => (
             <ResourceCard key={r.url} {...r} />
@@ -151,11 +151,11 @@ export default function ResourcesPage() {
       </section>
 
       <section className="rounded-lg border bg-muted/30 p-6">
-        <h3 className="text-sm font-semibold mb-1">⚠️ Reddit warning</h3>
+        <h3 className="text-sm font-semibold mb-1">
+          {t.resources.warningTitle}
+        </h3>
         <p className="text-sm text-muted-foreground">
-          Avoid third-party mock exams (skillcertpro, etc.). Field reports say
-          they cover narrow slices and don&apos;t generalize. Anthropic&apos;s
-          own practice exam + the patterns covered here are sufficient.
+          {t.resources.warningBody}
         </p>
       </section>
     </div>

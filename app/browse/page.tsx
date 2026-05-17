@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,20 +13,24 @@ import {
   QUESTIONS_BY_PATTERN,
   QUESTIONS_BY_SCENARIO,
 } from "@/lib/data/questions";
+import { useLocale } from "@/lib/i18n/context";
 
 export default function BrowsePage() {
+  const { t } = useLocale();
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 space-y-12">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">Browse the question bank</h1>
+        <h1 className="text-2xl font-semibold">{t.browse.title}</h1>
         <p className="text-muted-foreground">
-          Survey the full coverage. {ALL_QUESTIONS.length} questions, indexed by
-          pattern and scenario. Pattern cards link to drill mode.
+          {t.browse.subtitle(ALL_QUESTIONS.length)}
         </p>
       </header>
 
       <section>
-        <h2 className="text-lg font-semibold mb-3">By scenario</h2>
+        <h2 className="text-lg font-semibold mb-3">
+          {t.browse.byScenarioTitle}
+        </h2>
         <div className="grid gap-3 md:grid-cols-2">
           {SCENARIOS.map((s) => {
             const qs = QUESTIONS_BY_SCENARIO[s.id] ?? [];
@@ -35,7 +41,7 @@ export default function BrowsePage() {
                     {s.title}
                     {!s.isOfficial && (
                       <Badge variant="outline" className="text-[10px]">
-                        reported
+                        {t.common.reported}
                       </Badge>
                     )}
                     <Badge variant="secondary" className="text-[10px]">
@@ -55,13 +61,13 @@ export default function BrowsePage() {
       <Separator />
 
       <section className="space-y-8">
-        <h2 className="text-lg font-semibold">By pattern (by domain)</h2>
+        <h2 className="text-lg font-semibold">{t.browse.byPatternTitle}</h2>
         {DOMAINS.map((d) => {
           const patterns = PATTERNS_BY_DOMAIN[d.id] ?? [];
           return (
             <div key={d.id}>
               <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                Domain {d.number} · {d.shortTitle}
+                {t.browse.domainHeader(d.number, d.shortTitle)}
                 <Badge variant="outline" className="font-mono text-[10px]">
                   {Math.round(d.weight * 100)}%
                 </Badge>

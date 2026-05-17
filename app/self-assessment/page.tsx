@@ -6,44 +6,30 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-
-const QUESTIONS = [
-  "I have built a multi-agent system with the Claude Agent SDK (coordinator + at least 2 subagents).",
-  "I have built and registered at least one MCP server.",
-  "I can explain when to split a tool into purpose-specific tools vs consolidate into a generic one.",
-  "I can recite the three tool_choice options (auto / any / forced) and when each applies.",
-  "I can explain why a PostToolUse hook for normalization differs from a pre-call hook for compliance.",
-  "I can decide between Message Batches API and real-time Messages API given an SLA constraint.",
-  "I understand the three-level CLAUDE.md hierarchy and how it relates to .claude/rules/ and .claude/skills/.",
-  "I know when to use fork_session vs --resume <session-name>.",
-  'I can explain "hub-and-spoke" in a coordinator-subagent architecture, including why subagent context is isolated.',
-  "I can list each of the 5 domains and recall their weights (27 / 18 / 20 / 20 / 15).",
-];
+import { useLocale } from "@/lib/i18n/context";
 
 export default function SelfAssessmentPage() {
+  const { t } = useLocale();
+  const QUESTIONS = t.selfAssessment.questions;
   const [checked, setChecked] = useState<boolean[]>(
     new Array(QUESTIONS.length).fill(false),
   );
 
   const count = checked.filter(Boolean).length;
   const pct = (count / QUESTIONS.length) * 100;
-  const verdict = verdictFor(count);
+  const verdict = verdictFor(count, t.selfAssessment.verdicts);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">Readiness self-check</h1>
-        <p className="text-muted-foreground">
-          10 yes/no questions distilled from Reddit field reports. Tick what
-          you can answer cold, without notes. This stays in your browser — no
-          submit.
-        </p>
+        <h1 className="text-2xl font-semibold">{t.selfAssessment.title}</h1>
+        <p className="text-muted-foreground">{t.selfAssessment.subtitle}</p>
       </header>
 
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            {count} / {QUESTIONS.length} confirmed
+            {t.selfAssessment.progress(count, QUESTIONS.length)}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -83,42 +69,32 @@ export default function SelfAssessmentPage() {
       </div>
 
       <section className="rounded-lg border bg-muted/30 p-5 text-sm text-muted-foreground">
-        Field-report note: the 890-point candidate with &quot;zero prep&quot;
-        had years of production experience already. Surface confidence on
-        absorbed material is not the same as having the patterns hot in
-        working memory.
+        {t.selfAssessment.fieldNote}
       </section>
     </div>
   );
 }
 
-function verdictFor(count: number): {
+interface Verdicts {
+  ready: { label: string; message: string };
+  close: { label: string; message: string };
+  mid: { label: string; message: string };
+  early: { label: string; message: string };
+}
+
+function verdictFor(
+  count: number,
+  verdicts: Verdicts,
+): {
   label: string;
   tone: "default" | "secondary" | "destructive" | "outline";
   message: string;
 } {
   if (count >= 9)
-    return {
-      label: "Ready to schedule",
-      tone: "default",
-      message: "Move to two timed practice exams. Aim for 720+ both.",
-    };
+    return { ...verdicts.ready, tone: "default" };
   if (count >= 7)
-    return {
-      label: "Close — drill weak patterns",
-      tone: "secondary",
-      message: "Use Drill mode on whatever you didn't check off.",
-    };
+    return { ...verdicts.close, tone: "secondary" };
   if (count >= 4)
-    return {
-      label: "Mid-prep",
-      tone: "secondary",
-      message: "Ship one Cookbook example end-to-end before more theory.",
-    };
-  return {
-    label: "Early prep",
-    tone: "outline",
-    message:
-      "Reading the exam guide and Playbook front-to-back is the next step.",
-  };
+    return { ...verdicts.mid, tone: "secondary" };
+  return { ...verdicts.early, tone: "outline" };
 }

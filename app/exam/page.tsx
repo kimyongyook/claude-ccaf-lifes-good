@@ -14,9 +14,11 @@ import {
 } from "@/lib/exam-builder";
 import { saveCurrentSession } from "@/lib/storage";
 import { ALL_QUESTIONS } from "@/lib/data/questions";
+import { useLocale } from "@/lib/i18n/context";
 
 export default function ExamStartPage() {
   const router = useRouter();
+  const { t } = useLocale();
   const [officialOnly, setOfficialOnly] = useState(true);
 
   const start = () => {
@@ -25,23 +27,20 @@ export default function ExamStartPage() {
     router.push("/exam/run");
   };
 
-  const canStart = ALL_QUESTIONS.length >= 4; // at least some questions
+  const canStart = ALL_QUESTIONS.length >= 4;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 space-y-8">
       <div>
-        <h1 className="text-3xl font-semibold">Exam simulation</h1>
+        <h1 className="text-3xl font-semibold">{t.exam.title}</h1>
         <p className="text-muted-foreground mt-2">
-          Faithful re-creation of the live test format. 4 scenarios drawn at
-          random, {EXAM_TOTAL_QUESTIONS} questions, {EXAM_DURATION_MINUTES}
-          -minute timer, scaled scoring 100–1000. Answers locked — no
-          explanations until the final reveal.
+          {t.exam.subtitle(EXAM_TOTAL_QUESTIONS, EXAM_DURATION_MINUTES)}
         </p>
       </div>
 
       <Card className="border-foreground/20">
         <CardHeader>
-          <CardTitle className="text-base">Configuration</CardTitle>
+          <CardTitle className="text-base">{t.exam.configTitle}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <Label className="flex items-start gap-2 cursor-pointer">
@@ -52,11 +51,10 @@ export default function ExamStartPage() {
             />
             <div>
               <div className="text-sm font-medium">
-                Use only the 6 official scenarios
+                {t.exam.officialOnlyTitle}
               </div>
               <div className="text-xs text-muted-foreground">
-                Recommended for early prep. Untick to include the 7 additional
-                scenarios reported by exam takers.
+                {t.exam.officialOnlyBody}
               </div>
             </div>
           </Label>
@@ -65,25 +63,26 @@ export default function ExamStartPage() {
 
       <Card className="bg-muted/30">
         <CardHeader>
-          <CardTitle className="text-base">Before you start</CardTitle>
+          <CardTitle className="text-base">{t.exam.beforeTitle}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            <span className="font-medium text-foreground">No pause.</span> The
-            timer keeps running. Refreshing the page is fine — your progress is
-            saved locally.
+            <span className="font-medium text-foreground">
+              {t.exam.noPauseBold}
+            </span>{" "}
+            {t.exam.noPause}
           </p>
           <p>
             <span className="font-medium text-foreground">
-              Unanswered = incorrect.
+              {t.exam.unansweredBold}
             </span>{" "}
-            Faithful to the live exam. There is no penalty for guessing.
+            {t.exam.unanswered}
           </p>
           <p>
-            <span className="font-medium text-foreground">Scaling.</span> Pass
-            threshold is <Badge variant="outline">720</Badge>, anchored at ~72%
-            raw. Below 72% raw scales 100–720; above, 720–1000. Anthropic does
-            not publish the exact formula — this is an approximation.
+            <span className="font-medium text-foreground">
+              {t.exam.scalingBold}
+            </span>{" "}
+            <Badge variant="outline">720</Badge> — {t.exam.scaling}
           </p>
         </CardContent>
       </Card>
@@ -94,7 +93,7 @@ export default function ExamStartPage() {
         onClick={start}
         disabled={!canStart}
       >
-        Start the {EXAM_DURATION_MINUTES}-minute exam
+        {t.exam.startCta(EXAM_DURATION_MINUTES)}
       </Button>
     </div>
   );

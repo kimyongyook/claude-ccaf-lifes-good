@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -14,6 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { MetadataBadges } from "./metadata-badges";
 import { AnswerExplanation } from "./answer-explanation";
 import { BookmarkButton } from "./bookmark-button";
+import { useLocale } from "@/lib/i18n/context";
 import type { AnswerLetter, ExamMode, Question } from "@/types";
 
 interface Props {
@@ -47,8 +47,7 @@ export function QuestionCard({
   canNext,
   finishLabel,
 }: Props) {
-  // Practice & Drill: reveal explanation immediately after submit.
-  // Exam: never reveal during session.
+  const { t } = useLocale();
   const reveal = (mode === "practice" || mode === "drill") && submitted;
 
   return (
@@ -56,7 +55,7 @@ export function QuestionCard({
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="text-xs font-mono text-muted-foreground">
-            Question {index + 1} / {total}
+            {t.common.question} {index + 1} {t.common.of} {total}
           </div>
           <BookmarkButton questionId={question.id} />
         </div>
@@ -83,8 +82,6 @@ export function QuestionCard({
             const isWrongSelection =
               reveal && isSelected && letter !== question.correctAnswer;
 
-            // IMPORTANT: do NOT visually highlight which option is correct
-            // until submission. Treat every option as plain text during selection.
             const stateClass = reveal
               ? isCorrect
                 ? "border-green-600/50 bg-green-600/5"
@@ -115,7 +112,7 @@ export function QuestionCard({
                 </div>
                 {reveal && isCorrect && (
                   <span className="text-xs font-medium text-green-700 dark:text-green-400 self-start">
-                    correct
+                    {t.common.correct.toLowerCase()}
                   </span>
                 )}
               </Label>
@@ -140,7 +137,7 @@ export function QuestionCard({
               onClick={onPrev}
               disabled={!canPrev}
             >
-              ← Previous
+              {t.common.previous}
             </Button>
           )}
         </div>
@@ -148,16 +145,12 @@ export function QuestionCard({
         <div className="flex items-center gap-2">
           {!submitted && (mode === "practice" || mode === "drill") && (
             <Button onClick={onSubmit} disabled={selected === null}>
-              Check answer
+              {t.common.checkAnswer}
             </Button>
           )}
           {(submitted || mode === "exam") && onNext && (
-            <Button
-              variant={mode === "exam" ? "default" : "default"}
-              onClick={onNext}
-              disabled={!canNext}
-            >
-              {canNext ? "Next →" : (finishLabel ?? "Finish")}
+            <Button onClick={onNext} disabled={!canNext}>
+              {canNext ? t.common.next : (finishLabel ?? t.common.finish)}
             </Button>
           )}
         </div>

@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# iCloud Drive sync conflicts ("filename 2.ext" pattern)
+* 2.*
+.* 2
+.* 2.*
+

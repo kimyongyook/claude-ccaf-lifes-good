@@ -43,7 +43,10 @@ Plus supporting pages: `/browse`, `/roadmap`, `/resources`, `/self-assessment`.
 - **TypeScript** (strict)
 - **Tailwind CSS v4** (CSS-first config)
 - **shadcn/ui** (Base UI primitives, `base-nova` preset)
+- **next-themes** for dark/light mode toggle
+- **Custom i18n** (Context + dictionaries; EN / KO toggle)
 - **localStorage** for sessions, history, bookmarks — no backend, no database, no API keys
+- HTTP security headers (CSP, HSTS, X-Frame-Options, Permissions-Policy, etc.) via `next.config.ts`
 - Deployed to **Vercel** free tier
 
 ---
@@ -125,13 +128,17 @@ This is a **personal study tool**. Not affiliated with, endorsed by, or represen
 
 ---
 
-## Security note
+## Security & DDoS
 
-- No API keys, tokens, or credentials are committed. `.gitignore` covers `.env*`, `.next`, `node_modules`, `.vercel`, `*.pem`.
-- No backend; all state is in `localStorage`. Clearing browser storage wipes history.
-- The data files contain only architectural Q&A — no PII, no proprietary code, no embedded credentials.
+See [`SECURITY.md`](./SECURITY.md) for the full posture document, including:
 
-If forking: confirm `.gitignore` covers `.env*`, `.next`, `node_modules`, `.vercel`.
+- HTTP security headers (CSP, HSTS, X-Frame-Options, Permissions-Policy, COOP/CORP)
+- `npm audit` → 0 vulnerabilities (postcss XSS patched via `overrides`)
+- DDoS mitigation inherited from Vercel's edge (rate limiting, attack mode escalation path)
+- No backend, no auth, no shared state → narrow attack surface
+- Login intentionally deferred — see SECURITY.md for the reasoning
+
+If forking: confirm `.gitignore` covers `.env*`, `.next`, `node_modules`, `.vercel`, `*.pem`.
 
 ---
 

@@ -12,10 +12,12 @@ import { SCENARIOS } from "@/lib/data/scenarios";
 import { ALL_QUESTIONS } from "@/lib/data/questions";
 import { buildPracticeSession } from "@/lib/exam-builder";
 import { saveCurrentSession } from "@/lib/storage";
+import { useLocale } from "@/lib/i18n/context";
 import type { DomainId, ScenarioId } from "@/types";
 
 export default function PracticeStartPage() {
   const router = useRouter();
+  const { t } = useLocale();
   const [domains, setDomains] = useState<Set<DomainId>>(new Set());
   const [scenarios, setScenarios] = useState<Set<ScenarioId>>(new Set());
   const [officialOnly, setOfficialOnly] = useState(false);
@@ -24,7 +26,8 @@ export default function PracticeStartPage() {
     let pool = ALL_QUESTIONS;
     if (domains.size > 0) pool = pool.filter((q) => domains.has(q.domain));
     if (scenarios.size > 0) pool = pool.filter((q) => scenarios.has(q.scenario));
-    if (officialOnly) pool = pool.filter((q) => q.sourceRef?.includes("Official"));
+    if (officialOnly)
+      pool = pool.filter((q) => q.sourceRef?.includes("Official"));
     return pool;
   }, [domains, scenarios, officialOnly]);
 
@@ -33,14 +36,15 @@ export default function PracticeStartPage() {
       domains: domains.size > 0 ? Array.from(domains) : undefined,
       scenarios: scenarios.size > 0 ? Array.from(scenarios) : undefined,
     });
-    // when officialOnly, filter manually
     if (officialOnly) {
       const officialIds = new Set(
         ALL_QUESTIONS.filter((q) => q.sourceRef?.includes("Official")).map(
           (q) => q.id,
         ),
       );
-      session.questionIds = session.questionIds.filter((id) => officialIds.has(id));
+      session.questionIds = session.questionIds.filter((id) =>
+        officialIds.has(id),
+      );
     }
     if (session.questionIds.length === 0) return;
     saveCurrentSession(session);
@@ -50,16 +54,15 @@ export default function PracticeStartPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Practice mode</h1>
-        <p className="text-muted-foreground mt-1">
-          Pick filters, then start. You&apos;ll get immediate feedback per
-          question with every distractor explained.
-        </p>
+        <h1 className="text-2xl font-semibold">{t.practice.title}</h1>
+        <p className="text-muted-foreground mt-1">{t.practice.subtitle}</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Filter by domain</CardTitle>
+          <CardTitle className="text-base">
+            {t.practice.filterByDomain}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -81,10 +84,10 @@ export default function PracticeStartPage() {
                 />
                 <div className="space-y-0.5">
                   <div className="text-sm font-medium">
-                    Domain {d.number} · {d.shortTitle}
+                    {t.common.domain} {d.number} · {d.shortTitle}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    Weight {Math.round(d.weight * 100)}%
+                    {t.common.weight} {Math.round(d.weight * 100)}%
                   </div>
                 </div>
               </Label>
@@ -95,7 +98,9 @@ export default function PracticeStartPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Filter by scenario</CardTitle>
+          <CardTitle className="text-base">
+            {t.practice.filterByScenario}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <Label className="flex items-center gap-2 cursor-pointer">
@@ -103,9 +108,7 @@ export default function PracticeStartPage() {
               checked={officialOnly}
               onCheckedChange={(v) => setOfficialOnly(!!v)}
             />
-            <span className="text-sm">
-              Only the 12 official sample questions
-            </span>
+            <span className="text-sm">{t.practice.officialOnly}</span>
           </Label>
           <div className="grid gap-2 sm:grid-cols-2">
             {SCENARIOS.map((s) => (
@@ -129,7 +132,7 @@ export default function PracticeStartPage() {
                     {s.title}
                     {!s.isOfficial && (
                       <Badge variant="outline" className="text-[10px]">
-                        reported
+                        {t.common.reported}
                       </Badge>
                     )}
                   </div>
@@ -142,11 +145,10 @@ export default function PracticeStartPage() {
 
       <div className="flex items-center justify-between border-t pt-6">
         <div className="text-sm text-muted-foreground">
-          {filtered.length} question{filtered.length !== 1 && "s"} match your
-          filters
+          {t.practice.matchCount(filtered.length)}
         </div>
         <Button size="lg" onClick={start} disabled={filtered.length === 0}>
-          Start practice ({filtered.length})
+          {t.practice.startCta(filtered.length)}
         </Button>
       </div>
     </div>

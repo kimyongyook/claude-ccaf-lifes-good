@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { PATTERN_BY_ID } from "@/lib/data/patterns";
+import { useLocale } from "@/lib/i18n/context";
 import type { AnswerLetter, Question } from "@/types";
 
 interface Props {
@@ -11,8 +14,15 @@ interface Props {
 }
 
 export function AnswerExplanation({ question, selected }: Props) {
+  const { t } = useLocale();
   const correct = question.correctAnswer;
   const isCorrect = selected === correct;
+
+  const headerText = isCorrect
+    ? t.common.correct
+    : selected
+      ? t.common.incorrect
+      : t.common.notFound;
 
   return (
     <div className="space-y-4">
@@ -25,9 +35,9 @@ export function AnswerExplanation({ question, selected }: Props) {
         }
       >
         <AlertTitle className="flex items-center gap-2">
-          {isCorrect ? "Correct" : selected ? "Incorrect" : "No answer selected"}
+          {headerText}
           <Badge variant="outline" className="font-mono text-[10px]">
-            Answer: {correct}
+            {t.common.answerLabel}: {correct}
           </Badge>
         </AlertTitle>
         <AlertDescription className="mt-2 text-sm leading-relaxed">
@@ -68,7 +78,7 @@ export function AnswerExplanation({ question, selected }: Props) {
           <Separator />
           <div className="space-y-2">
             <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Patterns tested
+              {t.common.pattern}
             </h4>
             <div className="flex flex-wrap gap-1.5">
               {question.patterns.map((pid) => {
@@ -82,7 +92,7 @@ export function AnswerExplanation({ question, selected }: Props) {
                   >
                     <span>{p.title}</span>
                     <span className="text-[10px] text-muted-foreground">
-                      → drill
+                      → {t.common.drill}
                     </span>
                   </Link>
                 );

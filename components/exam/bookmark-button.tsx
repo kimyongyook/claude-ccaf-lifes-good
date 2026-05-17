@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toggleBookmark, loadBookmarks } from "@/lib/storage";
+import { useLocale } from "@/lib/i18n/context";
 
 interface Props {
   questionId: string;
 }
 
 export function BookmarkButton({ questionId }: Props) {
+  const { t } = useLocale();
   const [marked, setMarked] = useState(false);
 
   useEffect(() => {
@@ -26,13 +28,11 @@ export function BookmarkButton({ questionId }: Props) {
       size="sm"
       variant={marked ? "secondary" : "ghost"}
       aria-pressed={marked}
-      aria-label={marked ? "Remove bookmark" : "Add bookmark"}
+      aria-label={marked ? t.common.bookmarked : t.common.bookmark}
     >
-      <span className="inline-block size-3.5">
-        {marked ? "★" : "☆"}
-      </span>
+      <span className="inline-block size-3.5">{marked ? "★" : "☆"}</span>
       <span className="ml-1 text-xs">
-        {marked ? "Bookmarked" : "Bookmark"}
+        {marked ? t.common.bookmarked : t.common.bookmark}
       </span>
     </Button>
   );
